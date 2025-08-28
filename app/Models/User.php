@@ -47,4 +47,48 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function farms()
+    {
+        return $this->belongsToMany(Farms::class, 'farm_users')
+            ->withPivot('role_id')
+            ->withTimestamps();
+    }
+
+    public function roles()
+    {
+        return $this->belongsToMany(Roles::class, 'farm_users')
+            ->withPivot('farm_id')
+            ->withTimestamps();
+    }
+    public function pivotRole()
+    {
+        return $this->belongsTo(Roles::class, 'role_id');
+    }
+
+    public function role(){
+        return $this->belongsTo(Roles::class);
+    }
+    public function isAdmin():bool{
+    return $this->role->id === 1;
+    }
+    public function isOwner():bool{
+    return $this->role->id === 2;
+    }
+    public function isManager():bool{
+    return $this->role->id === 3;
+    }
+    public function isWorker():bool{
+    return $this->role->id === 4;
+    }
+
+    public function abilities(){
+        $roleId=$this->role->id ?? null;
+        return[
+            'admin'=>$this->isAdmin(),
+            'user'=>$this->isOwner(),
+            'teacher'=>$this->isManager(),
+            'student'=>$this->isWorker(),
+
+        ];
+    }
 }

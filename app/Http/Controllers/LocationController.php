@@ -2,23 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\FeedTypes;
-use App\Http\Controllers\Controller;
+use App\Models\Location;
 use Illuminate\Http\Request;
 
-class FeedTypesController extends Controller
+class LocationController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-         try {
-            $feed_types = FeedTypes::all();
-            return response()->json(data: $feed_types);
+     try {
+            $location = location::all();
+            return response()->json(data: $location);
         } catch (\Exception $error) {
             return response()->json([
-                "Error" => "Failed to fetch type.",
+                "Error" => "Failed to fetch locations.",
                 $error
             ], 500);
         }
@@ -38,17 +37,17 @@ class FeedTypesController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'type' => 'required|string',
+            'name' => 'required|string',
         ]);
 
         try {
-            $feed_types = new FeedTypes();
-            $feed_types->type = $request->type;
-            $feed_types->save();
-            return response()->json($feed_types);
+            $location = new location();
+            $location->name = $request->name;
+            $location->save();
+            return response()->json($location);
         } catch (\Exception $error) {
             return response()->json([
-                "Error" => "Failed to create a type.",
+                "Error" => "Failed to create a location.",
                 $error
             ], 500);
         }
@@ -57,14 +56,14 @@ class FeedTypesController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(FeedTypes $feed_types,$id)
+    public function show(location $location,$id)
     {
         try {
-            $feed_types = FeedTypes::findOrFail($id);
-            return response()->json($feed_types);
+            $location = location::findOrFail($id);
+            return response()->json($location);
         } catch (\Exception $error) {
             return response()->json([
-                "Error" => "Failed to fetch type.",
+                "Error" => "Failed to fetch location.",
                 $error
             ], 500);
         }
@@ -73,7 +72,7 @@ class FeedTypesController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(FeedTypes $feed_types)
+    public function edit(location $location)
     {
         //
     }
@@ -81,20 +80,21 @@ class FeedTypesController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, FeedTypes $feed_types,$id)
+    public function update(Request $request, location $location,$id)
     {
+        
         $request->validate([
-            'type' => 'required|string',
+            'location' => 'required|string',
         ]);
 
         try {
-            $feed_types = FeedTypes::findOrFail($id);
-            $feed_types->type = $request->type;
-            $feed_types->update();
-            return response()->json($feed_types);
+            $location = location::findOrFail($id);
+            $location->location = $request->location;
+            $location->update();
+            return response()->json($location);
         } catch (\Exception $error) {
             return response()->json([
-                "Error" => "Failed to update type .",
+                "Error" => "Failed to update location .",
                 $error
             ], 500);
         }
@@ -103,15 +103,15 @@ class FeedTypesController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(FeedTypes $feed_types,$id)
+    public function destroy(location $location,$id)
     {
-        try {
-            $feed_types = FeedTypes::findOrFail($id);
-            $feed_types->delete();
-            return response()->json("Type deleted successfully");
+         try {
+            $location = location::findOrFail($id);
+            $location->delete();
+            return response()->json("Location deleted successfully");
         } catch (\Exception $error) {
             return response()->json([
-                "Error" => "Failed to delete type.",
+                "Error" => "Failed to delete location.",
                 $error
             ], 500);
         }

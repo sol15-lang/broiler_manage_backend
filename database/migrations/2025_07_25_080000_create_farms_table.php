@@ -13,9 +13,12 @@ return new class extends Migration
     {
         Schema::create('farms', function (Blueprint $table) {
             $table->id();
-            $table->string('name'); 
-            $table->string('location')->nullable(); 
+            $table->string('name')->unique();
+            $table->unsignedBigInteger('location_id');
             $table->timestamps();
+
+            //Relationships
+            $table->foreign('location_id')->references('id')->on('locations');
         });
     }
 

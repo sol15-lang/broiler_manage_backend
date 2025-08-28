@@ -22,6 +22,8 @@ return new class extends Migration
             $table->foreign('farm_id')->references('id')->on('farms');
             $table->foreign('user_id')->references('id')->on('users');
             $table->foreign('role_id')->references('id')->on('roles');
+
+            $table->unique(['farm_id', 'user_id','role_id']);
         });
     }
 

@@ -13,19 +13,16 @@ return new class extends Migration
     {
         Schema::create('daily_reports', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('broiler_id');
+            $table->foreignId('broiler_id')->constrained()->onDelete('cascade');
             $table->date('report_date');
-            $table->unsignedBigInteger('feed_inventory_id');
-            $table->integer('feed_used');
-            $table->unsignedBigInteger('medicine_inventory_id')->nullable();
-            $table->string('medicine_name')->nullable();
-            $table->integer('medicine_used')->nullable();
-            $table->decimal('mean_weight', 8, 2)->default(0);
+            $table->decimal('mean_weight', 8, 2)->nullable();
             $table->integer('mortality')->default(0);
-            $table->integer('current_number_of_birds')->nullable();
+            $table->foreignId('feed_category_id')->nullable()->constrained('categories');
+            $table->integer('feed_quantity_used')->nullable();
+            $table->foreignId('medicine_category_id')->nullable()->constrained('categories');
+            $table->integer('medicine_quantity_used')->nullable();
+            $table->text('notes')->nullable();
             $table->timestamps();
-
-            $table->unique(['broiler_id', 'report_date']);
         });
     }
 

@@ -11,16 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('feed_inventories', function (Blueprint $table) {
+        Schema::create('localsales', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('feed_type_id')->nullable();
-            $table->integer('quantity')->nullable();
-            $table->integer('unit_cost')->nullable();
-            $table->integer('total_amount')->nullable();
+            $table->unsignedBigInteger('broiler_id');
+            $table->date('date_of_sale');
+            $table->decimal('cost_per_bird', 10, 2)->unsigned()->default(0);
+            $table->decimal('total_amount', 10, 2)->unsigned()->default(0);
             $table->timestamps();
 
             //Relationship
-            $table->foreign('feed_type_id')->references('id')->on('feed_types');
+            $table->foreign('broiler_id')->references('id')->on('broilers');
         });
     }
 
@@ -29,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('feed_inventories');
+        Schema::dropIfExists('localsales');
     }
 };

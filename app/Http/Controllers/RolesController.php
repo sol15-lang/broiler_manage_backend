@@ -18,8 +18,8 @@ class RolesController extends Controller
             return response()->json($roles);
         } catch (\Exception $error) {
             return response()->json([
-                "Error" => "Failed to fetch roles.",
-                $error
+                'error' => 'Failed to fetch roles.',
+                'details' => $error->getMessage()
             ], 500);
         }
     }
@@ -37,7 +37,7 @@ class RolesController extends Controller
      */
     public function store(Request $request)
     {
-         $request->validate([
+        $request->validate([
             'name' => 'required|string',
         ]);
 
@@ -46,10 +46,10 @@ class RolesController extends Controller
             $role->name = $request->name;
             $role->save();
             return response()->json($role);
-        } catch (\Exception $error) {
+        } catch (\Exception $exception) {
             return response()->json([
                 "Error" => "Failed to create a role.",
-                $error
+                'details' => $exception->getMessage()
             ], 500);
         }
     }
@@ -59,13 +59,13 @@ class RolesController extends Controller
      */
     public function show(Roles $roles, $id)
     {
-         try {
+        try {
             $role = Roles::findOrFail($id);
             return response()->json($role);
-        } catch (\Exception $error) {
+        } catch (\Exception $exception) {
             return response()->json([
                 "Error" => "Failed to fetch role.",
-                $error
+                'details' => $exception->getMessage()
             ], 500);
         }
     }
@@ -83,7 +83,7 @@ class RolesController extends Controller
      */
     public function update(Request $request, Roles $roles, $id)
     {
-         $request->validate([
+        $request->validate([
             'name' => 'required|string',
         ]);
 
@@ -92,10 +92,10 @@ class RolesController extends Controller
             $role->name = $request->name;
             $role->save();
             return response()->json($role);
-        } catch (\Exception $error) {
+        } catch (\Exception $exception) {
             return response()->json([
                 "Error" => "Failed to update a role.",
-                $error
+                'details' => $exception->getMessage()
             ], 500);
         }
     }
@@ -105,17 +105,15 @@ class RolesController extends Controller
      */
     public function destroy(Roles $roles, $id)
     {
-       try {
+        try {
             $role = Roles::findOrFail($id);
             $role->delete();
             return response()->json('Role deleted successfully');
-        } catch (\Exception $error) {
+        } catch (\Exception $exception) {
             return response()->json([
                 "Error" => "Failed to delete a role.",
-                $error
+                'details' => $exception->getMessage()
             ], 500);
         }
-    } 
-
+    }
 }
-

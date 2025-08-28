@@ -3,21 +3,21 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use Database\Seeders\LocationsSeeder as SeedersLocationsSeeder;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use LocationsSeeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
-    public function run(): void
-    {
-      $this->call(RolesSeeder::class);
-      $this->call(FeedTypesSeeder::class);
-      $this->call(MedicineTypesSeeder::class);
-      $this->call(EquipmentTypesSeeder::class);
-      $this->call(UsersSeeder::class);
-
-    }
+  /**
+   * Seed the application's database.
+   */
+  public function run(): void
+  {
+    $this->call(RolesSeeder::class);
+    $this->call(LocationSeeder::class);
+    $this->call(UsersSeeder::class);
+    $this->call(CategoriesSeeder::class);
+  }
 }

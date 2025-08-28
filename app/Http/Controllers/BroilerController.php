@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Broiler;
-use App\Models\Farm;
 use App\Http\Controllers\Controller;
+use App\Models\Farms;
 use Illuminate\Http\Request;
 
 class BroilerController extends Controller
@@ -46,7 +46,7 @@ class BroilerController extends Controller
             'age_in_days' => 'required|date',
             'status' => 'required|in:active,sold'
         ]);
-        $farms = Farm::where('name', $request->farm_name)->first();
+        $farms = Farms::where('name', $request->farm_name)->first();
         try {
             $broiler = new Broiler();
             $broiler->farm_id = $farms->id;
@@ -102,7 +102,7 @@ class BroilerController extends Controller
             'age_in_days' => 'required|date',
             'status' => 'required|in:active,sold'
         ]);
-        $farm = Farm::where('name', $request->farm_name)->first();
+        $farm = Farms::where('name', $request->farm_name)->first();
         try {
             $broiler = Broiler::findOrFail($id);
             $broiler->farm_id = $farm->id;

@@ -24,14 +24,22 @@ class Broiler extends Model
     {
         return $this->hasMany(Sales::class);
     }
-     public function dailyReports()
-    {
-        return $this->hasMany(daily_report::class);
-    }
-    
 
     public function farm()
     {
-        return $this->belongsTo(Farm::class);
+        return $this->belongsTo(Farms::class);
     }
+    public function expenses()
+    {
+        return $this->hasMany(Expenses::class);
+    }
+    public function dailyReports()
+    {
+        return $this->hasMany(DailyReport::class);
+    }
+    public function inventories()
+{
+    return $this->hasMany(Inventories::class);
+}
+
 }
