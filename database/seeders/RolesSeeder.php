@@ -22,8 +22,5 @@ class RolesSeeder extends Seeder
         Roles::create([
             'name' => 'Manager'
         ]);
-        Roles::create([
-            'name' => 'Worker'
-        ]);
     }
 }

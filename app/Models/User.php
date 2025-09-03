@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -23,7 +22,8 @@ class User extends Authenticatable
         'email',
         'phone',
         'password',
-        'role_id'
+        'role_id',
+        'farm_id', // keep if users table has a farm_id column
     ];
 
     /**
@@ -35,6 +35,7 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -47,48 +48,50 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    public function farms()
-    {
-        return $this->belongsToMany(Farms::class, 'farm_users')
-            ->withPivot('role_id')
-            ->withTimestamps();
-    }
 
-    public function roles()
+    /**
+     * Relationship: User belongs to a single role
+     */
+    public function role()
     {
-        return $this->belongsToMany(Roles::class, 'farm_users')
-            ->withPivot('farm_id')
-            ->withTimestamps();
-    }
-    public function pivotRole()
-    {
-        return $this->belongsTo(Roles::class, 'role_id');
-    }
-
-    public function role(){
         return $this->belongsTo(Roles::class);
     }
-    public function isAdmin():bool{
-    return $this->role->id === 1;
-    }
-    public function isOwner():bool{
-    return $this->role->id === 2;
-    }
-    public function isManager():bool{
-    return $this->role->id === 3;
-    }
-    public function isWorker():bool{
-    return $this->role->id === 4;
+
+    /**
+     * Relationship: User belongs to a single farm (optional)
+     */
+    public function farm()
+    {
+        return $this->belongsTo(Farms::class);
     }
 
-    public function abilities(){
-        $roleId=$this->role->id ?? null;
-        return[
-            'admin'=>$this->isAdmin(),
-            'user'=>$this->isOwner(),
-            'teacher'=>$this->isManager(),
-            'student'=>$this->isWorker(),
+    /**
+     * Role helpers
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role && $this->role->id === 1;
+    }
 
+    public function isOwner(): bool
+    {
+        return $this->role && $this->role->id === 2;
+    }
+
+    public function isManager(): bool
+    {
+        return $this->role && $this->role->id === 3;
+    }
+
+    /**
+     * Ability mapping
+     */
+    public function abilities()
+    {
+        return [
+            'admin'   => $this->isAdmin(),
+            'owner'   => $this->isOwner(),
+            'manager' => $this->isManager(),
         ];
     }
 }

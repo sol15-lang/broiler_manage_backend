@@ -6,21 +6,26 @@ use Illuminate\Database\Eloquent\Model;
 
 class Farms extends Model
 {
-
+    /**
+     * Relationship: A farm has many users
+     */
     public function users()
     {
-        return $this->belongsToMany(User::class, 'farm_users')
-            ->withPivot('role_id')
-            ->withTimestamps()
-            ->with(['pivotRole']); // eager load
+        return $this->hasMany(User::class);
     }
 
+    /**
+     * Relationship: A farm has many broilers
+     */
     public function broilers()
     {
         return $this->hasMany(Broiler::class);
     }
 
-    public function locations()
+    /**
+     * Relationship: A farm belongs to a location
+     */
+    public function location()
     {
         return $this->belongsTo(Location::class);
     }

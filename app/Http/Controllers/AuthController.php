@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\Roles;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException as ValidationException;
+
 
 class AuthController extends Controller
 {
@@ -16,137 +17,74 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string',
             'email' => 'required|string|email|unique:users',
+            'phone_number'=>'required|string|<min:10></min:10>|confirmed',
             'password' => 'required|string|min:8|confirmed',
-            'farm_id' => 'required|exists:farms,id',
-            'role_id' => 'required|exists:roles,id',
+            'role_id' => 'required|integer|exists:roles,id'
         ]);
-
-        DB::beginTransaction();
+        $validated['password'] = Hash::make($validated['password']);
 
         try {
-            // Create user
-            $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-            ]);
-
-            // Attach user to farm with role
-            $user->farms()->attach($validated['farm_id'], [
-                'role_id' => $validated['role_id'],
-            ]);
-
-            // Get abilities for the assigned role
-            $role = Roles::find($validated['role_id']);
-            $abilities = $role ? $this->getAbilitiesForRole($role->name) : [];
-
-            // Create token with abilities/scopes
-            $token = $user->createToken('auth-token', $abilities)->plainTextToken;
-
-            DB::commit();
+            $user = User::create($validated);
+            $token = $user->createToken('auth-token')->plainTextToken;
 
             return response()->json([
                 'message' => 'Registration Successful!',
-                'user' => $user,
-                'farms' => $this->getUserFarmsWithRoles($user),
+                'user' => $user->load('role'),
                 'token' => $token,
-                'abilities' => $abilities,
+                'abilities' => $user->abilities()
             ], 201);
-        } catch (\Exception $e) {
-            DB::rollBack();
+        } catch (\Exception $exception) {
             return response()->json([
-                'error' => 'Registration failed',
-                'details' => $e->getMessage(),
+                "Error" => "Registration failed",
+                $exception
             ], 500);
         }
     }
-
     public function login(Request $request)
     {
         $validated = $request->validate([
             'email' => 'required|string|email',
-            'password' => 'required|string',
+            'password' => 'required'
         ]);
 
         try {
-            $user = User::where('email', $validated['email'])->first();
-
+            $user = User::where('email', $validated['email'])
+                ->with('farm', 'role') // eager load farm + role
+                ->first();
             if (!$user || !Hash::check($validated['password'], $user->password)) {
                 throw ValidationException::withMessages([
-                    'email' => ['The provided credentials are incorrect.'],
+                    'email' => ['The Provided Credentiald are Incorrect'],
                 ]);
             }
 
-            // Gather all role IDs the user has across farms
-            $roleNames = $user->farms()->withPivot('role_id')->get()
-                ->map(function ($farm) {
-                    return strtolower(optional($farm->pivotRole)->name);
-                })
-                ->filter()
-                ->unique()
-                ->values()
-                ->toArray();
-
-            // Collect abilities from all roles (flattened)
-            $abilities = [];
-            foreach ($roleNames as $roleName) {
-                $abilities = array_merge($abilities, $this->getAbilitiesForRole($roleName));
-            }
-            $abilities = array_unique($abilities);
-
-            // Create token with abilities
-            $token = $user->createToken('auth-token', $abilities)->plainTextToken;
+            $token = $user->createToken('auth-token')->plainTextToken;
 
             return response()->json([
                 'message' => 'Login Successful!',
-                'user' => $user,
-                'farms' => $this->getUserFarmsWithRoles($user),
-                'token' => $token,
-                'abilities' => $abilities,
-            ], 200);
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'role_id' => $user->role_id ? $user->role->name : null,
+                    'farm' => $user->farm ? $user->farm->name : null, // ✅ show farm name
+                    'created_at' => $user->created_at,
+                    'updated_at' => $user->updated_at,
+                ],
+                'token' => $token
+            ], 201);
         } catch (\Exception $exception) {
             return response()->json([
-                'error' => 'Login failed',
-                'details' => $exception->getMessage(),
+                "Error" => "Invalid Credentials!",
+                $exception
             ], 500);
         }
     }
-
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
-
         return response()->json([
-            'message' => 'Log Out successful',
+            'message' => 'Log Out successful'
         ]);
-    }
-
-    /**
-     * Helper: get abilities for a given role name
-     */
-    protected function getAbilitiesForRole(string $roleName): array
-    {
-        // Customize abilities per your app needs
-        return match (strtolower($roleName)) {
-            'admin' => ['manage-users', 'manage-farms', 'manage-sales', 'manage-expenses'],
-            'manager' => ['manage-farms', 'manage-sales', 'manage-expenses'],
-            'owner' => ['manage-sales'],
-            default => [],
-        };
-    }
-
-    /**
-     * Helper: format user farms with role info
-     */
-    protected function getUserFarmsWithRoles(User $user)
-    {
-        return $user->farms()->with(['pivotRole'])->get()->map(function ($farm) {
-            return [
-                'farm_id' => $farm->id,
-                'farm_name' => $farm->name,
-                'role_id' => $farm->pivot->role_id,
-                'role_name' => $farm->pivotRole->name ?? null,
-            ];
-        });
     }
 }

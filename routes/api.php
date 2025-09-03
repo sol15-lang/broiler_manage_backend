@@ -12,13 +12,14 @@ use App\Http\Controllers\ExpensesController;
 use App\Http\Controllers\InventoriesController;
 use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\FarmsController;
-use App\Http\Controllers\FarmUserController;
+use App\Http\Controllers\LocalsaleController;
+
 
 use Illuminate\Support\Facades\Route;
 //Public Routes
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
- Route::get('getAllRoles', [RolesController::class, 'index']);
+Route::get('getAllRoles', [RolesController::class, 'index']);
 //Protected Routes
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);
@@ -82,11 +83,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::put('updateFarm/{id}', [FarmsController::class, 'update']);
     Route::delete('deleteFarm/{id}', [FarmsController::class, 'destroy']);
 
-    Route::get('getAllFarmUsers', [FarmUserController::class, 'index']);
-    Route::get('getFarmUser/{id}', [FarmUserController::class, 'show']);
-     Route::post('createFarmUser', [FarmUserController::class, 'store']);
-    Route::put('updateFarmUser/{id}', [FarmUserController::class, 'update']);
-    Route::delete('deleteFarmUser/{id}', [FarmUserController::class, 'destroy']);
+    Route::get('getAllLocalsales', [LocalsaleController::class, 'index']);
+    Route::get('getLocalsale/{id}', [LocalsaleController::class, 'show']);
+    Route::post('createLocalsale', [LocalsaleController::class, 'store']);
+    Route::put('updateLocalsale/{id}', [LocalsaleController::class, 'update']);
+    Route::delete('deleteLocalsale/{id}', [LocalsaleController::class, 'destroy']);
 
     //Get total sales
     Route::post('getTotalSales', [SalesReportController::class, 'calculateTotals']);

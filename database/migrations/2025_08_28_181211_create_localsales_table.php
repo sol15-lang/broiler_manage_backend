@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('broiler_id');
             $table->date('date_of_sale');
+            $table->integer('number_of_birds_sold')->unsigned()->default(0);
             $table->decimal('cost_per_bird', 10, 2)->unsigned()->default(0);
             $table->decimal('total_amount', 10, 2)->unsigned()->default(0);
             $table->timestamps();

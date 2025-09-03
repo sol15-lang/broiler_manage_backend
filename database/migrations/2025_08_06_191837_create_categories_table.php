@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
-            $table->enum('category_type', ['General','feed', 'medicine', 'equipment']);
+            $table->enum('category_type', ['general','feed', 'medicine', 'equipment']);
             $table->string('name'); 
             $table->timestamps();
 

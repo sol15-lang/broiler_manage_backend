@@ -19,7 +19,7 @@ class SalesController extends Controller
             return response()->json($sales);
         } catch (\Exception $error) {
             return response()->json([
-                "Error" => "Failed to fetch items.",
+                "Error" => "Failed to fetch sales.",
                 $error
             ], 500);
         }
@@ -52,7 +52,6 @@ class SalesController extends Controller
 
         try {
             $sales = new Sales();
-
             $sales->broiler_id = $request->broiler_id;
             $sales->date_of_sale = $request->date_of_sale;
             $sales->number_of_birds_sold = $request->number_of_birds_sold;
@@ -60,30 +59,20 @@ class SalesController extends Controller
             $sales->total_weight = $request->total_weight;
             $sales->mortality = $request->mortality;
             $sales->weight_of_mortality = $request->weight_of_mortality;
-
-            $sales->number_of_crates = $sales->number_of_birds_per_crate > 0
-                ? ceil($sales->number_of_birds_sold / $sales->number_of_birds_per_crate)
-                : 0;
-
+            $sales->number_of_crates = $sales->number_of_birds_per_crate > 0 ? ceil($sales->number_of_birds_sold / $sales->number_of_birds_per_crate): 0;
             $sales->weight_of_crate = $request->weight_of_crate;
             $sales->weight_of_crates = $sales->number_of_crates * $sales->weight_of_crate;
-
             $sales->final_weight = max(0, $sales->total_weight - $sales->weight_of_mortality - $sales->weight_of_crates);
             $sales->final_number_of_birds = max(0, $sales->number_of_birds_sold - $sales->mortality);
-
-            $sales->mean_weight = $sales->final_number_of_birds > 0
-                ? round($sales->final_weight / $sales->final_number_of_birds, 2)
-                : 0;
-
+            $sales->mean_weight = $sales->final_number_of_birds > 0 ? round($sales->final_weight / $sales->final_number_of_birds, 2) : 0;
             $sales->cost_per_bird = $request->cost_per_bird;
             $sales->total_amount = $sales->final_number_of_birds * $sales->mean_weight * $sales->cost_per_bird;
-
             $sales->save();
 
             return response()->json($sales, 201);
         } catch (\Exception $error) {
             return response()->json([
-                "error" => "Failed to create a sales record.",
+                "error" => "Failed to create a sale record.",
                 "details" => $error->getMessage()
             ], 500);
         }
@@ -101,7 +90,7 @@ class SalesController extends Controller
             return response()->json($sales);
         } catch (\Exception $error) {
             return response()->json([
-                "Error" => "Failed to fetch item.",
+                "Error" => "Failed to fetch sale.",
                 $error
             ], 500);
         }

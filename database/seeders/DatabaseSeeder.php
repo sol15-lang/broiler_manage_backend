@@ -17,7 +17,14 @@ class DatabaseSeeder extends Seeder
   {
     $this->call(RolesSeeder::class);
     $this->call(LocationSeeder::class);
+    $this->call(FarmSeeder::class);
     $this->call(UsersSeeder::class);
     $this->call(CategoriesSeeder::class);
+    $this->call(BroilerSeeder::class);
+    $this->call(InventoriesSeeder::class);
+    $this->call(DailyReportsSeeder::class);
+    $this->call(ExpensesSeeder::class);
+    $this->call(SalesSeeder::class);
+    $this->call(LocalsaleSeeder::class);
   }
 }
