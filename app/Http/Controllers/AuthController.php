@@ -17,11 +17,13 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string',
             'email' => 'required|string|email|unique:users',
-            'phone_number'=>'required|string|<min:10></min:10>|confirmed',
+            'phone_number' => 'required|string|min:10',
             'password' => 'required|string|min:8|confirmed',
-            'role_id' => 'required|integer|exists:roles,id'
         ]);
+
         $validated['password'] = Hash::make($validated['password']);
+        // Assign default role (example: 2 = "owner")
+        $validated['role_id'] = 2;
 
         try {
             $user = User::create($validated);

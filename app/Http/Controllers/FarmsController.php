@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Farms;
+use App\Models\Roles;
 use Illuminate\Http\Request;
 
 
@@ -32,7 +33,7 @@ class FarmsController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request,)
     {
         // Authorize farm creation
         $this->authorize('create', Farms::class);
@@ -47,6 +48,7 @@ class FarmsController extends Controller
             $farm->name = $request->name;
             $farm->location_id = $request->location_id;
             $farm->save();
+
 
             return response()->json($farm);
         } catch (\Exception $exception) {

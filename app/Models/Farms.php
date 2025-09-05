@@ -6,12 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Farms extends Model
 {
+     protected $fillable = [
+        'name',
+        'location_id',
+    ];
     /**
      * Relationship: A farm has many users
      */
     public function users()
     {
-        return $this->hasMany(User::class);
+        return $this->belongsToMany(User::class, 'farm_users')
+            ->withPivot('role_id')
+            ->withTimestamps();
     }
 
     /**

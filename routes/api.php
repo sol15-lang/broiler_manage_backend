@@ -12,6 +12,7 @@ use App\Http\Controllers\ExpensesController;
 use App\Http\Controllers\InventoriesController;
 use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\FarmsController;
+use App\Http\Controllers\FarmUsersController;
 use App\Http\Controllers\LocalsaleController;
 
 
@@ -82,6 +83,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('getFarm/{id}', [FarmsController::class, 'show']);
     Route::put('updateFarm/{id}', [FarmsController::class, 'update']);
     Route::delete('deleteFarm/{id}', [FarmsController::class, 'destroy']);
+
+    Route::get('getAllFarmUsers', [FarmUsersController::class, 'index']);
+    Route::post('assignUserToFarm', [FarmUsersController::class, 'store']);
+    Route::get('getFarmUser/{id}', [FarmUsersController::class, 'show']);
+    Route::put('updateFarmUser/{id}', [FarmUsersController::class, 'update']);
+    Route::delete('deleteUserFromFarm/{id}', [FarmUsersController::class, 'destroy']);
 
     Route::get('getAllLocalsales', [LocalsaleController::class, 'index']);
     Route::get('getLocalsale/{id}', [LocalsaleController::class, 'show']);

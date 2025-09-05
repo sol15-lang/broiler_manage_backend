@@ -60,9 +60,11 @@ class User extends Authenticatable
     /**
      * Relationship: User belongs to a single farm (optional)
      */
-    public function farm()
+    public function farms()
     {
-        return $this->belongsTo(Farms::class);
+        return $this->belongsToMany(Farms::class, 'farm_users')
+            ->withPivot('role_id')
+            ->withTimestamps();
     }
 
     /**
